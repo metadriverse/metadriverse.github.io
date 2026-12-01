@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RAHF: Reward-Amplified Human Feedback for Closed-Loop Policy Fine-Tuning | MetaDriverse</title>
+  <meta name="description" content="RAHF fine-tunes a pretrained policy with one round of human intervention and one round of reward-selected rollouts. We evaluate it on closed-loop driving and robotic table wiping.">
+  <link rel="stylesheet" href="/assets/img/rahf/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/assets/img/rahf/css/mdb.min.css">
+  <link rel="stylesheet" href="/assets/img/rahf/css/metadriverse.css">
+  <link rel="stylesheet" href="/assets/img/rahf/css/rahf.css">
+  <script src="/assets/img/rahf/js/appearance.js"></script>
+  <script defer src="/assets/img/rahf/js/research.js"></script>
+</head>
+<body class="fixed-top-nav sticky-bottom-footer">
+  <header>
+  <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" aria-label="Lab navigation">
+    <div class="container">
+      <a class="navbar-brand title font-weight-lighter" href="https://vail.cs.ucla.edu/" rel="external nofollow noopener" target="_blank">
+        <img class="navbar-logo" src="/assets/img/rahf/brand/ucla-metadriverse.png" alt="UCLA MetaDriverse">
+      </a>
+      <button class="navbar-toggler collapsed ml-auto" type="button" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="icon-bar top-bar"></span>
+        <span class="icon-bar middle-bar"></span>
+        <span class="icon-bar bottom-bar"></span>
+      </button>
+      <div class="collapse navbar-collapse text-right" id="navbarNav">
+        <ul class="navbar-nav ml-auto flex-nowrap">
+          <li class="nav-item"><a class="nav-link" href="https://metadriverse.github.io/">Projects</a></li>
+          <li class="nav-item"><a class="nav-link" href="https://vail.cs.ucla.edu/" rel="external nofollow noopener" target="_blank">VAIL</a></li>
+          <li class="toggle-container">
+            <button id="light-toggle" type="button" title="Change theme" aria-label="Toggle dark theme" aria-pressed="false">
+              <span class="fas fa-moon" aria-hidden="true"></span>
+              <span class="fas fa-sun" aria-hidden="true"></span>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+  <progress id="progress" value="0" max="100" aria-hidden="true"></progress>
+</header>
+  <main class="container-fluid mt-5" id="content">
+    <div class="row justify-content-md-center">
+      <div class="col-sm-8">
+<div class="post">
+  <header class="post-header center-text">
+    <h1 class="post-title">RAHF: Reward-Amplified Human Feedback for Closed-Loop Policy Fine-Tuning</h1>
+    <div class="post-description"></div>
+    <h3>NeurIPS 2026</h3>
+    <div class="col-12 md-5 author-block">
+      <h6 class="authors">
+<a href="https://github.com/victorique-de-blois" rel="external nofollow noopener" target="_blank"><b>Haoyuan Cai</b></a>, <a href="https://sethzhao506.github.io/" rel="external nofollow noopener" target="_blank"><b>Seth Z. Zhao</b></a>, <a href="https://www.linkedin.com/in/jasonszhang/" rel="external nofollow noopener" target="_blank"><b>Jason Zhang</b></a>, <a href="https://boleizhou.github.io/" rel="external nofollow noopener" target="_blank"><b>Bolei Zhou</b></a>
+</h6>
+      <h6 class="affiliation">Department of Computer Science, University of California, Los Angeles</h6>
+    </div>
+    <div class="col-12 md-5">
+      <h6 class="resources">
+<a href="/assets/img/rahf/RAHF_Poster.pdf"><b>Poster</b></a> | <a href="#demo-video"><b>Demo Video</b></a> | <a href="/assets/img/rahf/RAHF_paper.pdf"><b>Paper</b></a>
+</h6>
+    </div>
+  </header>
+  <article>
+    
+    
+    <div class="research-section">
+<div class="teaser-player" id="demo-video">
+  <video loop="" muted="" playsinline="" controls="" preload="metadata" poster="/assets/img/rahf/overview-still.jpg" aria-label="Three BridgeSim driving scenarios. Compare pretrained DrivoR, the Stage 1 policy and the full RAHF policy.">
+    <source src="/assets/img/rahf/overview.webm" type="video/webm"></source>
+    <source src="/assets/img/rahf/overview.mp4" type="video/mp4"></source>
+    <a href="/assets/img/rahf/overview.mp4">Download the driving comparison</a>
+  </video>
+</div>
+
+</div>
+    
+    <div class="research-section">
+
+<h2 id="summary">Summary</h2>
+
+<p><strong>Reward-Amplified Human Feedback (RAHF)</strong> teaches a pretrained policy to recover from its own mistakes with one round of human supervision.</p>
+
+<ul>
+  <li>A human takes over when the policy is about to fail, adding recovery actions to the trajectories the policy can learn from.</li>
+  <li>In the second round, a <strong>verifiable reward</strong> scores the improved policy’s proposals and chooses which trajectory to execute. This round runs autonomously.</li>
+  <li>A <strong>Policy Adaptation Module (PAM)</strong> learns corrections in a parallel planning branch while keeping the pretrained weights frozen.</li>
+</ul>
+
+<p>On BridgeSim-NavHard, human-guided RAHF raises DrivoR’s driving score from <strong>43.02 to 78.90</strong>. A human monitors <strong>3,000 of the 6,000</strong> closed-loop training samples.</p>
+
+</div>
+    
+    <div class="research-section">
+
+<h2 id="motivation">Motivation</h2>
+
+<figure class="research-image figure-overview">
+  <a href="/assets/img/rahf/overview.png" aria-label="Enlarge the two-stage RAHF overview"><img class="my-image" src="/assets/img/rahf/overview.png" loading="lazy" alt="A human takes over from the base driving policy. After fine-tuning, a reward selects the best trajectory from the improved policy’s proposals."></a>
+</figure>
+
+<p>A driver trained on expert logs sees what to do when the car is in the right lane and facing the right direction. If its own steering drifts, it can reach a state absent from those logs. At that point even its highest-scoring plan may lead to a collision.</p>
+
+<p>A human can show the agent <strong>how to recover</strong> in such a state. Once the policy can propose a recovery, the simulator can cheaply compare its alternatives for safety, comfort and route progress. RAHF uses that division of labor to turn a small set of interventions into a second round of training data.</p>
+
+</div>
+    
+    <div class="research-section">
+
+<h2 id="reward-amplified-human-feedback">Reward-Amplified Human Feedback</h2>
+
+<p><strong>Stage 1 · Human intervention.</strong> The pretrained policy drives under human supervision. At a takeover, we add the human’s trajectory to the policy’s candidate group and score the group with the verifiable reward. Training on these groups gives the policy a wider range of recovery actions.</p>
+
+<p><strong>Stage 2 · Reward-amplified rollouts.</strong> At each new state, the improved policy proposes several trajectories. The verifiable reward selects the best one to execute. We keep the entire group and its scores for the next update.</p>
+
+<figure class="research-image figure-method">
+  <a href="/assets/img/rahf/objective.png" aria-label="Enlarge the RAHF training objective"><img class="my-image" src="/assets/img/rahf/objective.png" loading="lazy" alt="Groups of candidate trajectories are scored in both stages. Above-average candidates become weighted training targets."></a>
+</figure>
+
+<p><strong>Learning from each group.</strong> Above-average candidates receive positive weights based on their reward advantage. The trajectory loss moves the nearest current proposal toward each target. A second loss teaches the policy’s scorer to estimate the reward for every policy proposal. At test time, the learned scorer chooses the action.</p>
+
+<hr>
+
+<p><strong>Preserving the pretrained policy.</strong> PAM freezes the perception backbone and original planning head. A trainable copy of the head adds a correction to the original output. Zero-initialized projections let training start from the pretrained behavior.</p>
+
+<figure class="research-image figure-pam">
+  <a href="/assets/img/rahf/pam.png" aria-label="Enlarge the Policy Adaptation Module diagram"><img class="my-image" src="/assets/img/rahf/pam.png" loading="lazy" alt="The frozen perception backbone supplies features to a frozen planning head and to a parallel, trainable residual branch."></a>
+</figure>
+
+</div>
+    
+    <div class="research-section">
+
+<h2 id="experiment">Experiment</h2>
+
+<p><strong>Closed-loop driving.</strong> We evaluate on 421 held-out BridgeSim-NavHard scenarios. Each fine-tuned model uses the same DrivoR checkpoint and 6,000 closed-loop samples. Driving Score measures route completion together with safety and driving quality.</p>
+
+<div class="data-wrap">
+  <table aria-label="Selected BridgeSim-NavHard driving scores from Table 1 of the paper">
+    <thead><tr>
+<th scope="col">Policy</th>
+<th scope="col">Teacher</th>
+<th scope="col">Driving Score ↑</th>
+</tr></thead>
+    <tbody>
+      <tr>
+<td>DrivoR (pretrained)</td>
+<td>—</td>
+<td>43.02</td>
+</tr>
+      <tr>
+<td>PVP</td>
+<td>Human</td>
+<td>64.04</td>
+</tr>
+      <tr>
+<td>AWR</td>
+<td>Human</td>
+<td>65.34</td>
+</tr>
+      <tr class="ours">
+<td><b>RAHF</b></td>
+<td>Human</td>
+<td><b>78.90</b></td>
+</tr>
+    </tbody>
+  </table>
+</div>
+
+<p><strong>How much supervision is needed?</strong> RAHF requires about 830 takeover steps during 3,000 monitored steps. PVP uses about 1,290 takeover steps during 6,000 monitored steps. With only Stage 1, RAHF scores 58.31. Applying Stage 2 directly to the pretrained model gives 45.51.</p>
+
+<p><strong>Zero-shot transfer.</strong> On hard HUGSIM scenes, the pretrained policy scores 19.4 and RAHF scores <strong>30.3</strong> on the HD-Score metric, after training only in BridgeSim. The right panel shows the policies approaching the same vehicle in HUGSIM.</p>
+
+<figure class="research-image figure-result">
+  <a href="/assets/img/rahf/qualitative.png" aria-label="Enlarge the driving comparisons in MetaDrive and HUGSIM"><img class="my-image" src="/assets/img/rahf/qualitative.png" loading="lazy" alt="Left, RAHF steers around a truck in MetaDrive. Right, in HUGSIM the pretrained policy collides at four seconds while RAHF passes on the left."></a>
+</figure>
+
+<p><strong>Robotic manipulation.</strong> On RoboSuite Table Wiping, each learned method trains on 5,000 samples. Across 100 evaluation episodes, RAHF succeeds in <strong>93%</strong>, compared with <strong>81%</strong> for reward-weighted regression (RWR) and <strong>79%</strong> for advantage-weighted regression (AWR).</p>
+
+</div>
+    
+    <div class="research-section">
+
+<h2 id="related-works-from-us">Related Works from Us</h2>
+
+<ul>
+  <li>
+<strong><a href="https://metadriverse.github.io/ppl/">Predictive Preference Learning (NeurIPS 2025)</a></strong> uses predicted trajectories to help a human anticipate failures and to teach the policy from takeovers.</li>
+  <li>
+<strong><a href="https://metadriverse.github.io/aim/">Adaptive Intervention Mechanism (ICML 2025)</a></strong> learns when a robot should ask a human to take over.</li>
+  <li>
+<strong><a href="https://vail-ucla.github.io/BridgeSim/" rel="external nofollow noopener" target="_blank">BridgeSim (CoRL 2026)</a></strong> reconstructs logged driving scenarios for closed-loop evaluation. RAHF collects its driving rollouts there.</li>
+</ul>
+
+</div>
+    
+    <div class="research-section">
+
+<h2 id="reference">Reference</h2>
+
+<p><strong>RAHF: Reward-Amplified Human Feedback for Closed-Loop Policy Fine-Tuning (NeurIPS 2026)</strong></p>
+
+<div class="code-display-wrapper">
+<button type="button" class="copy" aria-label="Copy BibTeX citation" aria-live="polite">Copy</button>
+<pre><code id="citation">@inproceedings{cai2026rahf,
+  title     = {{RAHF}: Reward-Amplified Human Feedback for Closed-Loop Policy Fine-Tuning},
+  author    = {Cai, Haoyuan and Zhao, Seth Z. and Zhang, Jason and Zhou, Bolei},
+  booktitle = {Advances in Neural Information Processing Systems},
+  year      = {2026}
+}</code></pre>
+</div>
+</div>
+    
+  </article>
+</div>
+</div>
+    </div>
+  </main>
+  <footer class="sticky-bottom mt-5">
+    <div class="container">
+      RAHF · University of California, Los Angeles.
+      Powered by <a href="https://jekyllrb.com/" rel="external nofollow noopener" target="_blank">Jekyll</a> with the
+      <a href="https://github.com/metadriverse/metadriverse.github.io" rel="external nofollow noopener" target="_blank">MetaDriverse</a> research layout.
+    </div>
+  </footer>
+</body>
+</html>
