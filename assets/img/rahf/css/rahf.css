@@ -1,0 +1,61 @@
+/* PPL uses the three upstream stylesheets. Keep local additions limited to RAHF content. */
+@font-face {
+  font-family: Roboto;
+  src: url("../fonts/roboto-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "FA Solid";
+  src: url("../fonts/fa-solid-900.woff2") format("woff2");
+  font-display: block;
+}
+.fas { font-family: "FA Solid"; font-style: normal; }
+.fa-moon::before { content: "\f186"; }
+.fa-sun::before { content: "\f185"; }
+#light-toggle span { color: inherit; }
+.author-block { margin-bottom: 2rem; }
+.authors, .resources { font-size: 1.2rem; }
+.authors { margin-bottom: .5rem; }
+.affiliation { font-size: 1rem; }
+.research-image { display: block; margin: 0 auto 1.3rem; text-align: center; }
+.research-image img { display: block; width: 100%; height: auto; }
+.research-image a { display: block; }
+.figure-overview { width: 70%; }
+.figure-method, .figure-result, .demo-player { width: 90%; }
+.figure-pam { width: 78%; }
+.teaser-player { width: 70%; }
+.teaser-player, .demo-player { margin: 0 auto; }
+.research-section video { object-fit: contain; }
+.teaser-player video, .demo-player video { position: static; display: block; width: 100%; height: auto; }
+.media-caption { margin: .65rem auto .9rem; font-size: .95rem; text-align: center; }
+.data-wrap { margin: 1rem auto 1.3rem; width: 80%; }
+.data-wrap table { width: 100%; border-collapse: collapse; }
+.data-wrap th, .data-wrap td { padding: .4rem .6rem; vertical-align: middle; }
+.data-wrap thead { border-top: 2px solid currentColor; border-bottom: 1px solid var(--global-divider-color); }
+.data-wrap tbody { border-bottom: 2px solid currentColor; }
+.data-wrap .ours { border-top: 1px solid var(--global-divider-color); }
+.data-wrap td:last-child, .data-wrap th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.data-wrap caption { font-size: .95rem; color: var(--global-text-color); line-height: 1.4; }
+.code-display-wrapper { margin-bottom: 1rem; }
+.code-display-wrapper pre { padding: 1rem; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--global-code-bg-color); }
+.code-display-wrapper code { color: var(--global-text-color); }
+.code-display-wrapper .copy { padding: .15rem .4rem; }
+.code-display-wrapper:focus-within .copy { opacity: 1; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--global-theme-color); outline-offset: 3px; }
+html[data-theme=dark] .research-image img { background-color: white; }
+html[data-theme=dark] a { color: #72b7ed; }
+@media (min-width: 576px) and (max-width: 767.98px) {
+  .row.justify-content-md-center { justify-content: center; }
+  main .col-sm-8 { flex: 0 0 92%; max-width: 92%; }
+}
+@media (max-width: 575.98px) {
+  .research-section { padding: 16px 14px 6px; margin-bottom: 2rem; }
+  .post-title { font-size: 2rem; }
+  .research-image, .teaser-player, .demo-player, .data-wrap { width: 100%; }
+  .navbar-brand img.navbar-logo { max-width: 65vw; object-fit: contain; }
+  .data-wrap th, .data-wrap td { padding: .4rem .2rem; }
+  .data-wrap table td, .data-wrap table th { font-size: .88rem; }
+  .code-display-wrapper .copy { position: static; display: block; margin-left: auto; opacity: 1; }
+}

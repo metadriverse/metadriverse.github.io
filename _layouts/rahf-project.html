@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="{{ site.lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page.title | escape }} | MetaDriverse</title>
+  <meta name="description" content="{{ page.abstract | escape }}">
+  <link rel="stylesheet" href="{{ '/assets/img/rahf/css/bootstrap.min.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/img/rahf/css/mdb.min.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/img/rahf/css/metadriverse.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/img/rahf/css/rahf.css' | relative_url }}">
+  <script src="{{ '/assets/img/rahf/js/appearance.js' | relative_url }}"></script>
+  <script defer src="{{ '/assets/img/rahf/js/research.js' | relative_url }}"></script>
+</head>
+<body class="fixed-top-nav sticky-bottom-footer">
+  <header>
+  <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" aria-label="Lab navigation">
+    <div class="container">
+      <a class="navbar-brand title font-weight-lighter" href="https://vail.cs.ucla.edu/">
+        <img class="navbar-logo" src="{{ '/assets/img/rahf/brand/ucla-metadriverse.png' | relative_url }}" alt="UCLA MetaDriverse">
+      </a>
+      <button class="navbar-toggler collapsed ml-auto" type="button" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="icon-bar top-bar"></span>
+        <span class="icon-bar middle-bar"></span>
+        <span class="icon-bar bottom-bar"></span>
+      </button>
+      <div class="collapse navbar-collapse text-right" id="navbarNav">
+        <ul class="navbar-nav ml-auto flex-nowrap">
+          <li class="nav-item"><a class="nav-link" href="https://metadriverse.github.io/">Projects</a></li>
+          <li class="nav-item"><a class="nav-link" href="https://vail.cs.ucla.edu/">VAIL</a></li>
+          <li class="toggle-container">
+            <button id="light-toggle" type="button" title="Change theme" aria-label="Toggle dark theme" aria-pressed="false">
+              <span class="fas fa-moon" aria-hidden="true"></span>
+              <span class="fas fa-sun" aria-hidden="true"></span>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+  <progress id="progress" value="0" max="100" aria-hidden="true"></progress>
+</header>
+  <main class="container-fluid mt-5" id="content">
+    <div class="row justify-content-md-center">
+      <div class="col-sm-8"><div class="post">
+  <header class="post-header center-text">
+    <h1 class="post-title">{{ page.page_title }}</h1>
+    <div class="post-description"></div>
+    <h3>{{ page.venue }}</h3>
+    <div class="col-12 md-5 author-block">
+      <h6 class="authors">
+        {%- for author in page.authors -%}
+          {% if author.url %}<a href="{{ author.url }}"><b>{{ author.name }}</b></a>{% else %}<b>{{ author.name }}</b>{% endif %}{% unless forloop.last %}, {% endunless %}
+        {%- endfor -%}
+      </h6>
+      <h6 class="affiliation">{{ page.institution }}</h6>
+    </div>
+    <div class="col-12 md-5">
+      <h6 class="resources">
+        {%- for resource in page.resources -%}
+          {% unless forloop.first %} | {% endunless %}{% assign prefix = resource.url | slice: 0, 1 %}<a href="{% if prefix == '/' %}{{ resource.url | relative_url }}{% else %}{{ resource.url }}{% endif %}"><b>{{ resource.label }}</b></a>
+        {%- endfor -%}
+      </h6>
+    </div>
+  </header>
+  <article>
+    {% assign sections = content | split: "<!--research-section-splitter-->" %}
+    {% for section in sections %}
+    <div class="research-section">{{ section }}</div>
+    {% endfor %}
+  </article>
+</div>
+</div>
+    </div>
+  </main>
+  <footer class="sticky-bottom mt-5">
+    <div class="container">
+      RAHF · University of California, Los Angeles.
+      Powered by <a href="https://jekyllrb.com/">Jekyll</a> with the
+      <a href="https://github.com/metadriverse/metadriverse.github.io">MetaDriverse</a> research layout.
+    </div>
+  </footer>
+</body>
+</html>
